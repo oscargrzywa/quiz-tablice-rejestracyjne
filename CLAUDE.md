@@ -26,4 +26,27 @@ The file is divided into clearly commented sections inside `<script>`:
 
 - `region` field in `PLATES` must stay in the data but must **not** appear anywhere in rendered HTML (question card, answer buttons, game-over message).
 - Answer buttons use `.eliminated` class (not `display:none`) for the 50/50 lifeline — they stay in layout but are visually faded and disabled.
-- All commits should be pushed to `https://github.com/oscargrzywa/quiz-tablice-rejestracyjne` after every meaningful change.
+
+## Git workflow
+
+After every change, commit and push to `https://github.com/oscargrzywa/quiz-tablice-rejestracyjne`.
+
+Commit messages must be detailed and precise — not just a one-liner subject, but a full description of **what changed and why**. Use the following format:
+
+```
+<Krótki tytuł zmiany (imperatyw, po polsku)>
+
+- <Konkretna zmiana 1 — co dokładnie zostało zmodyfikowane i dlaczego>
+- <Konkretna zmiana 2>
+- ...
+```
+
+Example of a good commit message:
+```
+Ukryj informację o województwie w UI
+
+- Usunięto div.q-region z karty pytania (typ city_to_plate) — województwo
+  nie powinno być widoczne dla gracza, zostaje tylko w danych źródłowych
+- Usunięto tag <small> z przycisków odpowiedzi (typ plate_to_city)
+- Usunięto "(woj. X)" z komunikatu na ekranie końca gry
+```
