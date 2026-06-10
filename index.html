@@ -1136,8 +1136,7 @@
       if (q.type === 'city_to_plate') {
         card.innerHTML = `
       <div class="q-type">Wybierz właściwą rejestrację dla miasta</div>
-      <div class="q-city">${q.entry.name}</div>
-      <div class="q-region">woj. ${q.entry.region}</div>`;
+      <div class="q-city">${q.entry.name}</div>`;
         grid.innerHTML = q.options.map((o, i) => `
       <button class="ans-btn" onclick="selectAnswer(${i})">
         <span class="ans-letter">${LETTERS[i]}</span>
@@ -1150,7 +1149,7 @@
         grid.innerHTML = q.options.map((o, i) => `
       <button class="ans-btn" onclick="selectAnswer(${i})">
         <span class="ans-letter">${LETTERS[i]}</span>
-        <span class="ans-text">${o.name}<br><small style="color:var(--muted);font-size:0.8em">woj. ${o.region}</small></span>
+        <span class="ans-text">${o.name}</span>
       </button>`).join('');
       }
     }
@@ -1273,7 +1272,7 @@
             `Błędna odpowiedź! Rejestracja miasta <strong>${q.entry.name}</strong> to <strong>${correct.code}</strong>.`;
         } else {
           document.getElementById('go-reason').innerHTML =
-            `Błędna odpowiedź! Rejestracja <strong>${q.entry.code}</strong> należy do miasta <strong>${correct.name}</strong> (woj. ${correct.region}).`;
+            `Błędna odpowiedź! Rejestracja <strong>${q.entry.code}</strong> należy do miasta <strong>${correct.name}</strong>.`;
         }
       }
 
