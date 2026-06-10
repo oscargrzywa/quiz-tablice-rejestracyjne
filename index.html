@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tablice PL – Quiz</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090f;
+      --surface: #131320;
+      --surface2: #1d1d30;
+      --border: #2a2a40;
+      --accent: #f5c518;
+      --accent2: #e8a500;
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warn: #f97316;
+      --text: #f1f5f9;
+      --muted: #64748b;
+      --plate-bg: #f0f0f0;
+      --plate-eu: #003fa3;
+      --r: 12px;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        repeating-linear-gradient(180deg,
+          transparent 0px, transparent 58px,
+          rgba(255, 255, 255, 0.025) 58px, rgba(255, 255, 255, 0.025) 62px,
+          transparent 62px, transparent 120px),
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(245, 197, 24, 0.04) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      padding: 16px;
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ── PLATE COMPONENT ── */
+    .plate {
+      display: inline-flex;
+      align-items: stretch;
+      background: var(--plate-bg);
+      border: 2px solid #444;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      font-family: 'FE-Font', 'Arial Black', Arial, sans-serif;
+      font-weight: 900;
+      color: #111;
+      letter-spacing: 3px;
+      user-select: none;
+    }
+
+    .plate-eu {
+      background: var(--plate-eu);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      padding: 4px 5px;
+    }
+
+    .plate-stars {
+      font-size: 6px;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    .plate-country {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1;
+    }
+
+    .plate-code {
+      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      font-size: 1.2rem;
+    }
+
+    .plate--large .plate-eu {
+      padding: 6px 8px;
+    }
+
+    .plate--large .plate-stars {
+      font-size: 8px;
+    }
+
+    .plate--large .plate-country {
+      font-size: 12px;
+    }
+
+    .plate--large .plate-code {
+      font-size: 2.4rem;
+      padding: 8px 22px;
+      letter-spacing: 6px;
+    }
+
+    /* ── HOME SCREEN ── */
+    .logo {
+      text-align: center;
+      padding: 10px 0 24px;
+    }
+
+    .logo-icon {
+      font-size: 56px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .logo h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 5px;
+      text-shadow: 0 0 40px rgba(245, 197, 24, 0.45);
+    }
+
+    .logo p {
+      color: var(--muted);
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    .plate-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .plate-row .plate {
+      opacity: 0.85;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .info-card .ic-icon {
+      font-size: 1.7rem;
+    }
+
+    .info-card .ic-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    .info-card .ic-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 3px;
+    }
+
+    .leaderboard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .lb-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      letter-spacing: 3px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .lb-empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 8px 0;
+    }
+
+    .lb-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface2);
+      margin-bottom: 6px;
+    }
+
+    .lb-row:first-child {
+      border: 1px solid rgba(245, 197, 24, 0.25);
+    }
+
+    .lb-rank {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      width: 24px;
+      color: var(--muted);
+    }
+
+    .lb-rank.gold {
+      color: #ffd700;
+    }
+
+    .lb-rank.silver {
+      color: #c0c0c0;
+    }
+
+    .lb-rank.bronze {
+      color: #cd7f32;
+    }
+
+    .lb-name {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    .lb-score {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .lb-date {
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 72px;
+      text-align: right;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: var(--r);
+      font-family: 'Orbitron', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #111;
+      box-shadow: 0 4px 22px rgba(245, 197, 24, 0.35);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(245, 197, 24, 0.5);
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    /* ── QUIZ SCREEN ── */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .score-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 18px;
+      text-align: center;
+      min-width: 90px;
+    }
+
+    .score-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .score-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    /* circular timer */
+    .timer-wrap {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .timer-svg {
+      transform: rotate(-90deg);
+    }
+
+    .t-bg {
+      fill: none;
+      stroke: var(--surface2);
+      stroke-width: 5;
+    }
+
+    .t-bar {
+      fill: none;
+      stroke: var(--success);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 175.9;
+      stroke-dashoffset: 0;
+      transition: stroke-dashoffset 0.95s linear, stroke 0.5s;
+    }
+
+    .timer-num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    /* lifeline button */
+    .lifeline-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+      font-family: 'Rajdhani', sans-serif;
+      min-width: 72px;
+    }
+
+    .lifeline-btn:not([disabled]):hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 16px rgba(245, 197, 24, 0.18);
+    }
+
+    .lifeline-btn[disabled] {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .ll-icon {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .ll-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-top: 2px;
+    }
+
+    /* linear timer bar */
+    .timer-bar-wrap {
+      height: 3px;
+      background: var(--surface2);
+      border-radius: 2px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 2px;
+      transition: width 0.95s linear, background 0.5s;
+    }
+
+    /* question card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .q-type {
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .q-city {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .q-region {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* answers */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .ans-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px 14px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      transition: border-color 0.12s, background 0.12s;
+      position: relative;
+      overflow: hidden;
+      min-height: 68px;
+    }
+
+    .ans-btn:not([disabled]):not(.eliminated):hover {
+      border-color: var(--accent);
+      background: rgba(245, 197, 24, 0.05);
+    }
+
+    .ans-btn[disabled] {
+      cursor: not-allowed;
+    }
+
+    .ans-btn.correct {
+      border-color: var(--success);
+      background: rgba(34, 197, 94, 0.09);
+      color: #86efac;
+    }
+
+    .ans-btn.wrong {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.09);
+      color: #fca5a5;
+    }
+
+    .ans-btn.eliminated {
+      opacity: 0.18;
+      cursor: not-allowed;
+    }
+
+    .ans-letter {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(245, 197, 24, 0.1);
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .ans-btn.correct .ans-letter {
+      background: rgba(34, 197, 94, 0.25);
+      color: #86efac;
+    }
+
+    .ans-btn.wrong .ans-letter {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+
+    .ans-text {
+      flex: 1;
+      line-height: 1.2;
+    }
+
+    /* ── GAME OVER SCREEN ── */
+    .go-wrap {
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .go-icon {
+      font-size: 72px;
+      margin-bottom: 16px;
+    }
+
+    .go-title {
+      font-family: 'Orbitron', monospace;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--danger);
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .go-subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .go-score {
+      font-family: 'Orbitron', monospace;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--accent);
+      text-shadow: 0 0 50px rgba(245, 197, 24, 0.5);
+      line-height: 1;
+      margin: 16px 0;
+    }
+
+    .go-pts {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .go-record {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #111;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 6px 20px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    .go-reason {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 16px;
+      margin-bottom: 20px;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .go-reason strong {
+      color: var(--text);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 480px) {
+      .logo h1 {
+        font-size: 1.7rem;
+      }
+
+      .answers-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .q-city {
+        font-size: 1.4rem;
+      }
+
+      .plate--large .plate-code {
+        font-size: 1.8rem;
+        padding: 6px 14px;
+        letter-spacing: 4px;
+      }
+
+      .go-score {
+        font-size: 3.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- ══════════════ HOME ══════════════ -->
+    <div class="screen active" id="screen-home">
+      <div class="logo">
+        <div class="logo-icon">🚗</div>
+        <h1>TABLICE PL</h1>
+        <p>Quiz tablic rejestracyjnych</p>
+      </div>
+
+      <div class="plate-row">
+        <div class="plate plate--deco">
+          <div class="plate-eu"><span class="plate-stars">★★★★★★★★★★★★</span><span class="plate-country">PL</span></div>
+          <div class="plate-code">KR</div>
+        </div>
+        <div class="plate plate--deco">
+          <div class="plate-eu"><span class="plate-stars">★★★★★★★★★★★★</span><span class="plate-country">PL</span></div>
+          <div class="plate-code">WA</div>
+        </div>
+        <div class="plate plate--deco">
+          <div class="plate-eu"><span class="plate-stars">★★★★★★★★★★★★</span><span class="plate-country">PL</span></div>
+          <div class="plate-code">GDY</div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-icon">⏱️</div>
+          <div class="ic-label">Czas na pytanie</div>
+          <div class="ic-val">15 sek</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">💀</div>
+          <div class="ic-label">Zasada gry</div>
+          <div class="ic-val">1 błąd = koniec</div>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">⚡</div>
+          <div class="ic-label">Koło ratunkowe</div>
+          <div class="ic-val">50/50 × 1</div>
+        </div>
+      </div>
+
+      <div class="leaderboard">
+        <div class="lb-title">🏆&nbsp;&nbsp;REKORDZIŚCI</div>
+        <div id="lb-list"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startGame()">STARTUJ</button>
+    </div>
+
+    <!-- ══════════════ QUIZ ══════════════ -->
+    <div class="screen" id="screen-quiz">
+      <div class="quiz-header">
+        <div class="score-box">
+          <div class="score-label">Wynik</div>
+          <div class="score-val" id="score-val">0</div>
+        </div>
+
+        <div class="timer-wrap">
+          <svg class="timer-svg" width="68" height="68" viewBox="0 0 68 68">
+            <circle class="t-bg" cx="34" cy="34" r="28" />
+            <circle class="t-bar" id="t-circle" cx="34" cy="34" r="28" />
+          </svg>
+          <div class="timer-num" id="t-num">15</div>
+        </div>
+
+        <button class="lifeline-btn" id="ll-btn" onclick="useLifeline()">
+          <div class="ll-icon">⚡</div>
+          <div class="ll-label">50/50</div>
+        </button>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-bar-fill" id="t-bar-linear" style="width:100%"></div>
+      </div>
+
+      <div class="q-card" id="q-card"></div>
+      <div class="answers-grid" id="answers-grid"></div>
+    </div>
+
+    <!-- ══════════════ GAME OVER ══════════════ -->
+    <div class="screen" id="screen-gameover">
+      <div class="go-wrap">
+        <div class="go-icon" id="go-icon">💥</div>
+        <div class="go-title">KONIEC GRY</div>
+        <div class="go-subtitle">Twój wynik</div>
+        <div class="go-score" id="go-score">0</div>
+        <div class="go-pts">poprawnych odpowiedzi</div>
+        <div id="go-record-wrap"></div>
+        <div class="go-reason" id="go-reason"></div>
+        <button class="btn btn-primary" onclick="startGame()">ZAGRAJ PONOWNIE</button>
+        <button class="btn btn-secondary" onclick="goHome()">MENU GŁÓWNE</button>
+      </div>
+    </div>
+
+  </div>
+  <script>
+    // ════════════════════════════════════════
+    //  DATA
+    // ════════════════════════════════════════
+    const PLATES = [
+      // MAZOWIECKIE – W
+      { code: 'WA', name: 'Warszawa', region: 'Mazowieckie' },
+      { code: 'WL', name: 'Legionowo', region: 'Mazowieckie' },
+      { code: 'WM', name: 'Mińsk Mazowiecki', region: 'Mazowieckie' },
+      { code: 'WN', name: 'Nowy Dwór Mazowiecki', region: 'Mazowieckie' },
+      { code: 'WO', name: 'Otwock', region: 'Mazowieckie' },
+      { code: 'WPR', name: 'Pruszków', region: 'Mazowieckie' },
+      { code: 'WRA', name: 'Radom', region: 'Mazowieckie' },
+      { code: 'WPL', name: 'Płock', region: 'Mazowieckie' },
+      { code: 'WSI', name: 'Siedlce', region: 'Mazowieckie' },
+      { code: 'WOT', name: 'Ostrołęka', region: 'Mazowieckie' },
+      { code: 'WWO', name: 'Wołomin', region: 'Mazowieckie' },
+      { code: 'WZ', name: 'Żyrardów', region: 'Mazowieckie' },
+      { code: 'WG', name: 'Grójec', region: 'Mazowieckie' },
+      { code: 'WCI', name: 'Ciechanów', region: 'Mazowieckie' },
+      { code: 'WSK', name: 'Sochaczew', region: 'Mazowieckie' },
+      { code: 'WPY', name: 'Przysucha', region: 'Mazowieckie' },
+      // MAŁOPOLSKIE – K
+      { code: 'KR', name: 'Kraków', region: 'Małopolskie' },
+      { code: 'KTA', name: 'Tarnów', region: 'Małopolskie' },
+      { code: 'KNS', name: 'Nowy Sącz', region: 'Małopolskie' },
+      { code: 'KNT', name: 'Nowy Targ', region: 'Małopolskie' },
+      { code: 'KOS', name: 'Oświęcim', region: 'Małopolskie' },
+      { code: 'KOL', name: 'Olkusz', region: 'Małopolskie' },
+      { code: 'KCH', name: 'Chrzanów', region: 'Małopolskie' },
+      { code: 'KWA', name: 'Wadowice', region: 'Małopolskie' },
+      { code: 'KWI', name: 'Wieliczka', region: 'Małopolskie' },
+      { code: 'KZA', name: 'Zakopane', region: 'Małopolskie' },
+      { code: 'KGO', name: 'Gorlice', region: 'Małopolskie' },
+      { code: 'KBC', name: 'Bochnia', region: 'Małopolskie' },
+      { code: 'KMY', name: 'Myślenice', region: 'Małopolskie' },
+      { code: 'KDA', name: 'Dąbrowa Tarnowska', region: 'Małopolskie' },
+      { code: 'KLI', name: 'Limanowa', region: 'Małopolskie' },
+      // ŁÓDZKIE – E
+      { code: 'EL', name: 'Łódź', region: 'Łódzkie' },
+      { code: 'EPT', name: 'Piotrków Trybunalski', region: 'Łódzkie' },
+      { code: 'EPA', name: 'Pabianice', region: 'Łódzkie' },
+      { code: 'ESK', name: 'Skierniewice', region: 'Łódzkie' },
+      { code: 'EBE', name: 'Bełchatów', region: 'Łódzkie' },
+      { code: 'ESI', name: 'Sieradz', region: 'Łódzkie' },
+      { code: 'ERA', name: 'Radomsko', region: 'Łódzkie' },
+      { code: 'EKU', name: 'Kutno', region: 'Łódzkie' },
+      { code: 'EZG', name: 'Zgierz', region: 'Łódzkie' },
+      { code: 'EWI', name: 'Wieluń', region: 'Łódzkie' },
+      { code: 'ETO', name: 'Tomaszów Mazowiecki', region: 'Łódzkie' },
+      { code: 'EZD', name: 'Zduńska Wola', region: 'Łódzkie' },
+      { code: 'ELA', name: 'Łask', region: 'Łódzkie' },
+      // DOLNOŚLĄSKIE – D
+      { code: 'DW', name: 'Wrocław', region: 'Dolnośląskie' },
+      { code: 'DLG', name: 'Legnica', region: 'Dolnośląskie' },
+      { code: 'DJE', name: 'Jelenia Góra', region: 'Dolnośląskie' },
+      { code: 'DWB', name: 'Wałbrzych', region: 'Dolnośląskie' },
+      { code: 'DSW', name: 'Świdnica', region: 'Dolnośląskie' },
+      { code: 'DGL', name: 'Głogów', region: 'Dolnośląskie' },
+      { code: 'DBO', name: 'Bolesławiec', region: 'Dolnośląskie' },
+      { code: 'DLW', name: 'Lubin', region: 'Dolnośląskie' },
+      { code: 'DDZ', name: 'Dzierżoniów', region: 'Dolnośląskie' },
+      { code: 'DZG', name: 'Zgorzelec', region: 'Dolnośląskie' },
+      { code: 'DKG', name: 'Kłodzko', region: 'Dolnośląskie' },
+      { code: 'DOL', name: 'Oleśnica', region: 'Dolnośląskie' },
+      { code: 'DPL', name: 'Polkowice', region: 'Dolnośląskie' },
+      { code: 'DOA', name: 'Oława', region: 'Dolnośląskie' },
+      // WIELKOPOLSKIE – P
+      { code: 'PO', name: 'Poznań', region: 'Wielkopolskie' },
+      { code: 'PGN', name: 'Gniezno', region: 'Wielkopolskie' },
+      { code: 'PKA', name: 'Kalisz', region: 'Wielkopolskie' },
+      { code: 'PKN', name: 'Konin', region: 'Wielkopolskie' },
+      { code: 'PLE', name: 'Leszno', region: 'Wielkopolskie' },
+      { code: 'PPL', name: 'Piła', region: 'Wielkopolskie' },
+      { code: 'POS', name: 'Ostrów Wielkopolski', region: 'Wielkopolskie' },
+      { code: 'PJA', name: 'Jarocin', region: 'Wielkopolskie' },
+      { code: 'PSZ', name: 'Szamotuły', region: 'Wielkopolskie' },
+      { code: 'PWR', name: 'Września', region: 'Wielkopolskie' },
+      { code: 'PKS', name: 'Krotoszyn', region: 'Wielkopolskie' },
+      { code: 'PKL', name: 'Koło', region: 'Wielkopolskie' },
+      { code: 'PTU', name: 'Turek', region: 'Wielkopolskie' },
+      { code: 'POB', name: 'Oborniki', region: 'Wielkopolskie' },
+      { code: 'PGO', name: 'Gostyń', region: 'Wielkopolskie' },
+      // POMORSKIE – G
+      { code: 'GD', name: 'Gdańsk', region: 'Pomorskie' },
+      { code: 'GDY', name: 'Gdynia', region: 'Pomorskie' },
+      { code: 'GSP', name: 'Sopot', region: 'Pomorskie' },
+      { code: 'GSL', name: 'Słupsk', region: 'Pomorskie' },
+      { code: 'GWE', name: 'Wejherowo', region: 'Pomorskie' },
+      { code: 'GTC', name: 'Tczew', region: 'Pomorskie' },
+      { code: 'GCH', name: 'Chojnice', region: 'Pomorskie' },
+      { code: 'GMA', name: 'Malbork', region: 'Pomorskie' },
+      { code: 'GKA', name: 'Kartuzy', region: 'Pomorskie' },
+      { code: 'GPU', name: 'Puck', region: 'Pomorskie' },
+      { code: 'GLA', name: 'Lębork', region: 'Pomorskie' },
+      { code: 'GKW', name: 'Kwidzyn', region: 'Pomorskie' },
+      { code: 'GKO', name: 'Kościerzyna', region: 'Pomorskie' },
+      { code: 'GBY', name: 'Bytów', region: 'Pomorskie' },
+      // ZACHODNIOPOMORSKIE – Z
+      { code: 'ZS', name: 'Szczecin', region: 'Zachodniopomorskie' },
+      { code: 'ZKO', name: 'Koszalin', region: 'Zachodniopomorskie' },
+      { code: 'ZKL', name: 'Kołobrzeg', region: 'Zachodniopomorskie' },
+      { code: 'ZST', name: 'Stargard', region: 'Zachodniopomorskie' },
+      { code: 'ZGY', name: 'Gryfino', region: 'Zachodniopomorskie' },
+      { code: 'ZGL', name: 'Goleniów', region: 'Zachodniopomorskie' },
+      { code: 'ZSZ', name: 'Szczecinek', region: 'Zachodniopomorskie' },
+      { code: 'ZWA', name: 'Wałcz', region: 'Zachodniopomorskie' },
+      { code: 'ZBI', name: 'Białogard', region: 'Zachodniopomorskie' },
+      { code: 'ZGR', name: 'Gryfice', region: 'Zachodniopomorskie' },
+      { code: 'ZPO', name: 'Police', region: 'Zachodniopomorskie' },
+      { code: 'ZKA', name: 'Kamień Pomorski', region: 'Zachodniopomorskie' },
+      // ŚLĄSKIE – S
+      { code: 'SK', name: 'Katowice', region: 'Śląskie' },
+      { code: 'SBI', name: 'Bielsko-Biała', region: 'Śląskie' },
+      { code: 'SCZ', name: 'Częstochowa', region: 'Śląskie' },
+      { code: 'SS', name: 'Sosnowiec', region: 'Śląskie' },
+      { code: 'SGL', name: 'Gliwice', region: 'Śląskie' },
+      { code: 'SZA', name: 'Zabrze', region: 'Śląskie' },
+      { code: 'SBY', name: 'Bytom', region: 'Śląskie' },
+      { code: 'SCH', name: 'Chorzów', region: 'Śląskie' },
+      { code: 'SRY', name: 'Rybnik', region: 'Śląskie' },
+      { code: 'STY', name: 'Tychy', region: 'Śląskie' },
+      { code: 'SDA', name: 'Dąbrowa Górnicza', region: 'Śląskie' },
+      { code: 'SRS', name: 'Ruda Śląska', region: 'Śląskie' },
+      { code: 'SJA', name: 'Jastrzębie-Zdrój', region: 'Śląskie' },
+      { code: 'SJW', name: 'Jaworzno', region: 'Śląskie' },
+      { code: 'SRA', name: 'Racibórz', region: 'Śląskie' },
+      { code: 'SMY', name: 'Mysłowice', region: 'Śląskie' },
+      { code: 'SWO', name: 'Wodzisław Śląski', region: 'Śląskie' },
+      { code: 'SZW', name: 'Żywiec', region: 'Śląskie' },
+      { code: 'SPS', name: 'Pszczyna', region: 'Śląskie' },
+      { code: 'SMI', name: 'Mikołów', region: 'Śląskie' },
+      // LUBELSKIE – L
+      { code: 'LU', name: 'Lublin', region: 'Lubelskie' },
+      { code: 'LZA', name: 'Zamość', region: 'Lubelskie' },
+      { code: 'LCH', name: 'Chełm', region: 'Lubelskie' },
+      { code: 'LBP', name: 'Biała Podlaska', region: 'Lubelskie' },
+      { code: 'LPU', name: 'Puławy', region: 'Lubelskie' },
+      { code: 'LKR', name: 'Kraśnik', region: 'Lubelskie' },
+      { code: 'LBI', name: 'Biłgoraj', region: 'Lubelskie' },
+      { code: 'LSW', name: 'Świdnik', region: 'Lubelskie' },
+      { code: 'LTO', name: 'Tomaszów Lubelski', region: 'Lubelskie' },
+      { code: 'LLU', name: 'Lubartów', region: 'Lubelskie' },
+      { code: 'LHR', name: 'Hrubieszów', region: 'Lubelskie' },
+      // PODKARPACKIE – R
+      { code: 'RZ', name: 'Rzeszów', region: 'Podkarpackie' },
+      { code: 'RPR', name: 'Przemyśl', region: 'Podkarpackie' },
+      { code: 'RKR', name: 'Krosno', region: 'Podkarpackie' },
+      { code: 'RSA', name: 'Sanok', region: 'Podkarpackie' },
+      { code: 'RMI', name: 'Mielec', region: 'Podkarpackie' },
+      { code: 'RDE', name: 'Dębica', region: 'Podkarpackie' },
+      { code: 'RTB', name: 'Tarnobrzeg', region: 'Podkarpackie' },
+      { code: 'RJA', name: 'Jasło', region: 'Podkarpackie' },
+      { code: 'RLA', name: 'Łańcut', region: 'Podkarpackie' },
+      { code: 'RST', name: 'Stalowa Wola', region: 'Podkarpackie' },
+      { code: 'RBR', name: 'Brzozów', region: 'Podkarpackie' },
+      // PODLASKIE – B
+      { code: 'BI', name: 'Białystok', region: 'Podlaskie' },
+      { code: 'BSU', name: 'Suwałki', region: 'Podlaskie' },
+      { code: 'BLM', name: 'Łomża', region: 'Podlaskie' },
+      { code: 'BAU', name: 'Augustów', region: 'Podlaskie' },
+      { code: 'BHA', name: 'Hajnówka', region: 'Podlaskie' },
+      { code: 'BSK', name: 'Sokółka', region: 'Podlaskie' },
+      { code: 'BSI', name: 'Siemiatycze', region: 'Podlaskie' },
+      { code: 'BZA', name: 'Zambrów', region: 'Podlaskie' },
+      { code: 'BKL', name: 'Kolno', region: 'Podlaskie' },
+      // KUJAWSKO-POMORSKIE – C
+      { code: 'CBY', name: 'Bydgoszcz', region: 'Kujawsko-Pomorskie' },
+      { code: 'CT', name: 'Toruń', region: 'Kujawsko-Pomorskie' },
+      { code: 'CWL', name: 'Włocławek', region: 'Kujawsko-Pomorskie' },
+      { code: 'CGR', name: 'Grudziądz', region: 'Kujawsko-Pomorskie' },
+      { code: 'CIA', name: 'Inowrocław', region: 'Kujawsko-Pomorskie' },
+      { code: 'CSW', name: 'Świecie', region: 'Kujawsko-Pomorskie' },
+      { code: 'CNA', name: 'Nakło nad Notecią', region: 'Kujawsko-Pomorskie' },
+      { code: 'CBR', name: 'Brodnica', region: 'Kujawsko-Pomorskie' },
+      { code: 'CCH', name: 'Chełmno', region: 'Kujawsko-Pomorskie' },
+      { code: 'CLI', name: 'Lipno', region: 'Kujawsko-Pomorskie' },
+      { code: 'CRA', name: 'Rypin', region: 'Kujawsko-Pomorskie' },
+      { code: 'CTU', name: 'Tuchola', region: 'Kujawsko-Pomorskie' },
+      { code: 'CWA', name: 'Wąbrzeźno', region: 'Kujawsko-Pomorskie' },
+      { code: 'CZN', name: 'Żnin', region: 'Kujawsko-Pomorskie' },
+      // WARMIŃSKO-MAZURSKIE – N
+      { code: 'NO', name: 'Olsztyn', region: 'Warmińsko-Mazurskie' },
+      { code: 'NEL', name: 'Elbląg', region: 'Warmińsko-Mazurskie' },
+      { code: 'NEK', name: 'Ełk', region: 'Warmińsko-Mazurskie' },
+      { code: 'NGI', name: 'Giżycko', region: 'Warmińsko-Mazurskie' },
+      { code: 'NMR', name: 'Mrągowo', region: 'Warmińsko-Mazurskie' },
+      { code: 'NBA', name: 'Bartoszyce', region: 'Warmińsko-Mazurskie' },
+      { code: 'NOR', name: 'Ostróda', region: 'Warmińsko-Mazurskie' },
+      { code: 'NSZ', name: 'Szczytno', region: 'Warmińsko-Mazurskie' },
+      { code: 'NIL', name: 'Iława', region: 'Warmińsko-Mazurskie' },
+      { code: 'NKE', name: 'Kętrzyn', region: 'Warmińsko-Mazurskie' },
+      { code: 'NLI', name: 'Lidzbark Warmiński', region: 'Warmińsko-Mazurskie' },
+      { code: 'NPI', name: 'Pisz', region: 'Warmińsko-Mazurskie' },
+      // OPOLSKIE – O
+      { code: 'OP', name: 'Opole', region: 'Opolskie' },
+      { code: 'OBR', name: 'Brzeg', region: 'Opolskie' },
+      { code: 'OKE', name: 'Kędzierzyn-Koźle', region: 'Opolskie' },
+      { code: 'ONY', name: 'Nysa', region: 'Opolskie' },
+      { code: 'OKL', name: 'Kluczbork', region: 'Opolskie' },
+      { code: 'ONA', name: 'Namysłów', region: 'Opolskie' },
+      { code: 'OGL', name: 'Głubczyce', region: 'Opolskie' },
+      { code: 'OPR', name: 'Prudnik', region: 'Opolskie' },
+      { code: 'OSD', name: 'Strzelce Opolskie', region: 'Opolskie' },
+      // ŚWIĘTOKRZYSKIE – T
+      { code: 'TK', name: 'Kielce', region: 'Świętokrzyskie' },
+      { code: 'TOS', name: 'Ostrowiec Świętokrzyski', region: 'Świętokrzyskie' },
+      { code: 'TSK', name: 'Skarżysko-Kamienna', region: 'Świętokrzyskie' },
+      { code: 'TST', name: 'Starachowice', region: 'Świętokrzyskie' },
+      { code: 'TSA', name: 'Sandomierz', region: 'Świętokrzyskie' },
+      { code: 'TBU', name: 'Busko-Zdrój', region: 'Świętokrzyskie' },
+      { code: 'TJE', name: 'Jędrzejów', region: 'Świętokrzyskie' },
+      { code: 'TKO', name: 'Końskie', region: 'Świętokrzyskie' },
+      { code: 'TOP', name: 'Opatów', region: 'Świętokrzyskie' },
+      // LUBUSKIE – F
+      { code: 'FZ', name: 'Zielona Góra', region: 'Lubuskie' },
+      { code: 'FG', name: 'Gorzów Wielkopolski', region: 'Lubuskie' },
+      { code: 'FNW', name: 'Nowa Sól', region: 'Lubuskie' },
+      { code: 'FZA', name: 'Żagań', region: 'Lubuskie' },
+      { code: 'FZR', name: 'Żary', region: 'Lubuskie' },
+      { code: 'FKR', name: 'Krosno Odrzańskie', region: 'Lubuskie' },
+      { code: 'FMI', name: 'Międzyrzecz', region: 'Lubuskie' },
+      { code: 'FSW', name: 'Świebodzin', region: 'Lubuskie' },
+      { code: 'FSL', name: 'Słubice', region: 'Lubuskie' },
+      { code: 'FWS', name: 'Wschowa', region: 'Lubuskie' },
+    ];
+
+    // ════════════════════════════════════════
+    //  STATE
+    // ════════════════════════════════════════
+    const TOTAL_TIME = 15;
+    const CIRCUMFERENCE = 2 * Math.PI * 28; // r=28 → ≈175.9
+
+    let state = {};
+
+    function resetState() {
+      state = {
+        score: 0,
+        timeLeft: TOTAL_TIME,
+        timerId: null,
+        question: null,
+        lifelineUsed: false,
+        answersLocked: false,
+        usedCodes: new Set(),
+      };
+    }
+
+    // ════════════════════════════════════════
+    //  SCREENS
+    // ════════════════════════════════════════
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function goHome() {
+      renderLeaderboard();
+      showScreen('screen-home');
+    }
+
+    // ════════════════════════════════════════
+    //  LEADERBOARD
+    // ════════════════════════════════════════
+    const LS_KEY = 'plQuizScores';
+    const RANKS = ['gold', 'silver', 'bronze'];
+
+    function getScores() {
+      try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function saveScore(score) {
+      const scores = getScores();
+      const today = new Date().toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      scores.push({ score, date: today });
+      scores.sort((a, b) => b.score - a.score);
+      localStorage.setItem(LS_KEY, JSON.stringify(scores.slice(0, 5)));
+    }
+
+    function isNewRecord(score) {
+      const scores = getScores();
+      return scores.length === 0 || score > scores[0].score;
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('lb-list');
+      const scores = getScores();
+      if (!scores.length) {
+        list.innerHTML = '<div class="lb-empty">Brak rekordów — zagraj jako pierwszy!</div>';
+        return;
+      }
+      list.innerHTML = scores.map((s, i) => `
+    <div class="lb-row">
+      <span class="lb-rank ${RANKS[i] || ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`}</span>
+      <span class="lb-name">Wynik</span>
+      <span class="lb-score">${s.score}</span>
+      <span class="lb-date">${s.date}</span>
+    </div>`).join('');
+    }
+
+    // ════════════════════════════════════════
+    //  PLATE BUILDER
+    // ════════════════════════════════════════
+    function makePlate(code, large = false) {
+      return `<div class="plate${large ? ' plate--large' : ''}">
+    <div class="plate-eu">
+      <span class="plate-stars">★★★★★★★★★★★★</span>
+      <span class="plate-country">PL</span>
+    </div>
+    <div class="plate-code">${code}</div>
+  </div>`;
+    }
+
+    // ════════════════════════════════════════
+    //  QUESTION GENERATOR
+    // ════════════════════════════════════════
+    function generateQuestion() {
+      // reset usedCodes if all seen
+      if (state.usedCodes.size >= PLATES.length) state.usedCodes.clear();
+
+      // pick unseen entry
+      let entry;
+      do { entry = PLATES[Math.floor(Math.random() * PLATES.length)]; }
+      while (state.usedCodes.has(entry.code));
+      state.usedCodes.add(entry.code);
+
+      const type = Math.random() < 0.5 ? 'city_to_plate' : 'plate_to_city';
+
+      // pick 3 wrong options
+      const wrongPool = PLATES.filter(p => p.code !== entry.code);
+      const wrongs = [];
+      const usedWrong = new Set();
+      while (wrongs.length < 3) {
+        const r = wrongPool[Math.floor(Math.random() * wrongPool.length)];
+        if (!usedWrong.has(r.code)) { usedWrong.add(r.code); wrongs.push(r); }
+      }
+
+      // shuffle options
+      const options = [entry, ...wrongs].sort(() => Math.random() - 0.5);
+      const correctIdx = options.findIndex(o => o.code === entry.code);
+
+      return { type, entry, options, correctIdx };
+    }
+
+    // ════════════════════════════════════════
+    //  RENDER QUESTION
+    // ════════════════════════════════════════
+    const LETTERS = ['A', 'B', 'C', 'D'];
+
+    function renderQuestion() {
+      const q = state.question;
+      const card = document.getElementById('q-card');
+      const grid = document.getElementById('answers-grid');
+
+      if (q.type === 'city_to_plate') {
+        card.innerHTML = `
+      <div class="q-type">Wybierz właściwą rejestrację dla miasta</div>
+      <div class="q-city">${q.entry.name}</div>
+      <div class="q-region">woj. ${q.entry.region}</div>`;
+        grid.innerHTML = q.options.map((o, i) => `
+      <button class="ans-btn" onclick="selectAnswer(${i})">
+        <span class="ans-letter">${LETTERS[i]}</span>
+        <span class="ans-text">${makePlate(o.code)}</span>
+      </button>`).join('');
+      } else {
+        card.innerHTML = `
+      <div class="q-type">Wybierz miasto lub powiat odpowiadający rejestracji</div>
+      <div style="margin-top:10px">${makePlate(q.entry.code, true)}</div>`;
+        grid.innerHTML = q.options.map((o, i) => `
+      <button class="ans-btn" onclick="selectAnswer(${i})">
+        <span class="ans-letter">${LETTERS[i]}</span>
+        <span class="ans-text">${o.name}<br><small style="color:var(--muted);font-size:0.8em">woj. ${o.region}</small></span>
+      </button>`).join('');
+      }
+    }
+
+    // ════════════════════════════════════════
+    //  TIMER
+    // ════════════════════════════════════════
+    function updateTimerUI() {
+      const tl = state.timeLeft;
+      const pct = tl / TOTAL_TIME;
+      const offset = CIRCUMFERENCE * (1 - pct);
+      const color = tl <= 3 ? 'var(--danger)' : tl <= 7 ? 'var(--warn)' : 'var(--success)';
+
+      document.getElementById('t-circle').style.strokeDashoffset = offset;
+      document.getElementById('t-circle').style.stroke = color;
+      document.getElementById('t-num').textContent = tl;
+      document.getElementById('t-bar-linear').style.width = (pct * 100) + '%';
+      document.getElementById('t-bar-linear').style.background = color;
+    }
+
+    function startTimer() {
+      state.timeLeft = TOTAL_TIME;
+      updateTimerUI();
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        updateTimerUI();
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          endGame('timeout');
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+
+    // ════════════════════════════════════════
+    //  ANSWER SELECTION
+    // ════════════════════════════════════════
+    function selectAnswer(idx) {
+      if (state.answersLocked) return;
+      state.answersLocked = true;
+      stopTimer();
+
+      const btns = document.querySelectorAll('.ans-btn');
+      btns.forEach(b => b.disabled = true);
+
+      const correct = state.question.correctIdx;
+      btns[correct].classList.add('correct');
+
+      if (idx === correct) {
+        state.score++;
+        document.getElementById('score-val').textContent = state.score;
+        setTimeout(nextQuestion, 1300);
+      } else {
+        btns[idx].classList.add('wrong');
+        setTimeout(() => endGame('wrong'), 1400);
+      }
+    }
+
+    // ════════════════════════════════════════
+    //  LIFELINE 50/50
+    // ════════════════════════════════════════
+    function useLifeline() {
+      if (state.lifelineUsed || state.answersLocked) return;
+      state.lifelineUsed = true;
+      document.getElementById('ll-btn').disabled = true;
+
+      const btns = document.querySelectorAll('.ans-btn');
+      const correct = state.question.correctIdx;
+      const wrongIdxs = [];
+      btns.forEach((_, i) => { if (i !== correct) wrongIdxs.push(i); });
+
+      // shuffle and take 2
+      wrongIdxs.sort(() => Math.random() - 0.5);
+      [wrongIdxs[0], wrongIdxs[1]].forEach(i => {
+        btns[i].classList.add('eliminated');
+        btns[i].disabled = true;
+      });
+    }
+
+    // ════════════════════════════════════════
+    //  GAME FLOW
+    // ════════════════════════════════════════
+    function startGame() {
+      resetState();
+      document.getElementById('score-val').textContent = '0';
+      document.getElementById('ll-btn').disabled = false;
+      showScreen('screen-quiz');
+      nextQuestion();
+    }
+
+    function nextQuestion() {
+      state.answersLocked = false;
+      state.question = generateQuestion();
+      renderQuestion();
+      startTimer();
+    }
+
+    function endGame(reason) {
+      stopTimer();
+      const score = state.score;
+      const wasRecord = isNewRecord(score);
+      saveScore(score);
+
+      document.getElementById('go-score').textContent = score;
+
+      if (reason === 'timeout') {
+        document.getElementById('go-icon').textContent = '⏰';
+        document.getElementById('go-reason').innerHTML =
+          `Czas się skończył! <strong>Nie odpowiedziałeś w ciągu 15 sekund.</strong>`;
+      } else {
+        document.getElementById('go-icon').textContent = '💥';
+        const q = state.question;
+        const correct = q.options[q.correctIdx];
+        if (q.type === 'city_to_plate') {
+          document.getElementById('go-reason').innerHTML =
+            `Błędna odpowiedź! Rejestracja miasta <strong>${q.entry.name}</strong> to <strong>${correct.code}</strong>.`;
+        } else {
+          document.getElementById('go-reason').innerHTML =
+            `Błędna odpowiedź! Rejestracja <strong>${q.entry.code}</strong> należy do miasta <strong>${correct.name}</strong> (woj. ${correct.region}).`;
+        }
+      }
+
+      const recWrap = document.getElementById('go-record-wrap');
+      recWrap.innerHTML = wasRecord && score > 0
+        ? '<div class="go-record">🏆 NOWY REKORD!</div>'
+        : '';
+
+      showScreen('screen-gameover');
+    }
+
+    // ════════════════════════════════════════
+    //  INIT
+    // ════════════════════════════════════════
+    renderLeaderboard();
+  </script>
+</body>
+
+</html>
